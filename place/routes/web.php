@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\StoreVerificationDocumentController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -33,6 +34,10 @@ Route::middleware(['auth'])->group(function () {
 // Admin routes (requires admin auth)
 Route::middleware(['admin.auth'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/stores/{store}/kyc-document', StoreVerificationDocumentController::class)
+        ->middleware('admin.role:super_admin,moderator')
+        ->name('stores.kyc-document');
 });
 
 require __DIR__.'/auth.php';
