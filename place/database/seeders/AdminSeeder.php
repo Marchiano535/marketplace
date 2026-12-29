@@ -2,40 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AdminRole;
 use App\Models\Admin;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Create the requested admin account
-        Admin::create([
-            'username' => 'admin',
-            'email' => 'admin@gmail.com',
-            'password' => Hash::make('admin123'),
-            'full_name' => 'System Administrator',
-            'phone' => '081234567890',
-            'address' => 'Jakarta, Indonesia',
-            'role' => 'SUPER_ADMIN',
-            'status' => 'ACTIVE',
-        ]);
+        $admins = [
+            ['role' => AdminRole::SuperAdmin, 'username' => 'superadmin', 'email' => 'superadmin@marketplace.test', 'full_name' => 'Super Admin'],
+            ['role' => AdminRole::Moderator, 'username' => 'moderator', 'email' => 'moderator@marketplace.test', 'full_name' => 'Moderator Admin'],
+            ['role' => AdminRole::Finance, 'username' => 'finance', 'email' => 'finance@marketplace.test', 'full_name' => 'Finance Admin'],
+            ['role' => AdminRole::Cs, 'username' => 'cs', 'email' => 'cs@marketplace.test', 'full_name' => 'Customer Service'],
+        ];
 
-        // Create another admin for testing
-        Admin::create([
-            'username' => 'admintest',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
-            'full_name' => 'Test Administrator',
-            'phone' => '081234567891',
-            'address' => 'Bandung, Indonesia',
-            'role' => 'ADMIN',
-            'status' => 'ACTIVE',
-        ]);
+        foreach ($admins as $admin) {
+            Admin::updateOrCreate(
+                ['email' => $admin['email']],
+                [
+                    'username' => $admin['username'],
+                    'password' => Hash::make('password'),
+                    'full_name' => $admin['full_name'],
+                    'role' => $admin['role'],
+                    'is_active' => true,
+                ],
+            );
+        }
     }
 }

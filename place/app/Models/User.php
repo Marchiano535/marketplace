@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -13,11 +12,6 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'username',
         'name',
@@ -26,27 +20,14 @@ class User extends Authenticatable
         'email_verified_at',
         'password',
         'phone',
-        'address',
-        'role',
-        'status',
-        'rating',
+        'avatar',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -55,63 +36,44 @@ class User extends Authenticatable
         ];
     }
 
-    // Relationships
+    public function addresses()
+    {
+        return $this->hasMany(Address::class);
+    }
+
+    public function store()
+    {
+        return $this->hasOne(Store::class);
+    }
+
     public function orders()
     {
         return $this->hasMany(Order::class);
     }
 
-    public function carts()
+    public function cartItems()
     {
-        return $this->hasMany(Cart::class);
+        return $this->hasMany(CartItem::class);
     }
 
-    public function riwayatPemesanan()
+    public function wishlists()
     {
-        return $this->hasMany(RiwayatPemesanan::class, 'idPelanggan');
+        return $this->hasMany(Wishlist::class);
     }
 
-    // Methods untuk Pelanggan
-    public function setCustomerId($id)
+    public function reviews()
     {
-        $this->id = $id;
-        $this->save();
+        return $this->hasMany(Review::class);
     }
 
-    public function getCustomerId()
+    public function conversations()
     {
-        return $this->id;
+        return $this->hasMany(Conversation::class, 'buyer_id');
     }
 
-    public function showPelangganInfo()
+    public function followedStores()
     {
-        return $this;
-    }
-
-    public function createPelanggan($data)
-    {
-        return self::create($data);
-    }
-
-    // Methods untuk User
-    public function validateUser($username, $password)
-    {
-        return auth()->attempt(['username' => $username, 'password' => $password]);
-    }
-
-    public function loginUser($email, $password)
-    {
-        return auth()->attempt(['email' => $email, 'password' => $password]);
-    }
-
-    public function logoutUser()
-    {
-        auth()->logout();
-    }
-
-    public function registerUser($data)
-    {
-        return self::create($data);
+        return $this->belongsToMany(Store::class, 'store_followers')->withTimestamps();
     }
 
     /**

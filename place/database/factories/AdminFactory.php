@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\AdminRole;
 use App\Models\Admin;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -19,8 +20,8 @@ class AdminFactory extends Factory
             'full_name' => $this->faker->name,
             'phone' => $this->faker->phoneNumber,
             'address' => $this->faker->address,
-            'role' => $this->faker->randomElement(['ADMIN', 'SUPER_ADMIN']),
-            'status' => 'ACTIVE',
+            'role' => AdminRole::Cs,
+            'is_active' => true,
         ];
     }
 }

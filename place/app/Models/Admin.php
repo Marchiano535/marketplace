@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdminRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,7 +19,7 @@ class Admin extends Authenticatable
         'phone',
         'address',
         'role',
-        'status',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -30,33 +31,28 @@ class Admin extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'role' => AdminRole::class,
+            'is_active' => 'boolean',
         ];
     }
 
-    // Relationships
-    public function pelangganManaged()
+    public function reviewedVerifications()
     {
-        return $this->hasMany(User::class, 'admin_id');
+        return $this->hasMany(StoreVerification::class, 'reviewed_by');
     }
 
-    // Methods
-    public function showPelangganInfo($pelanggan)
+    public function processedWithdrawals()
     {
-        return $pelanggan;
+        return $this->hasMany(Withdrawal::class, 'processed_by_admin_id');
     }
 
-    public function editKaryawanStatus($karyawan, $status)
+    public function resolvedDisputes()
     {
-        $karyawan->update(['status' => $status]);
+        return $this->hasMany(Dispute::class, 'resolved_by_admin_id');
     }
 
-    public function editPelangganEmail($pelanggan, $email)
+    public function auditLogs()
     {
-        $pelanggan->update(['email' => $email]);
-    }
-
-    public function tambahProduk($data)
-    {
-        return Product::create($data);
+        return $this->hasMany(AuditLog::class);
     }
 }

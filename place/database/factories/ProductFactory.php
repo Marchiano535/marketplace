@@ -2,8 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\ProductCondition;
+use App\Enums\ProductStatus;
 use App\Models\Product;
+use App\Models\Store;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 class ProductFactory extends Factory
 {
@@ -11,13 +15,17 @@ class ProductFactory extends Factory
 
     public function definition(): array
     {
+        $name = $this->faker->words(3, true);
+
         return [
-            'nama' => $this->faker->words(3, true),
-            'kategori' => $this->faker->randomElement(['Electronics', 'Clothing', 'Books', 'Home & Garden', 'Sports']),
-            'harga' => $this->faker->randomFloat(2, 10, 1000),
-            'stok' => $this->faker->numberBetween(0, 100),
-            'deskripsi' => $this->faker->paragraph,
-            'namaFile' => $this->faker->imageUrl(640, 480, 'products', true),
+            'store_id' => Store::factory(),
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.$this->faker->unique()->numberBetween(1000, 99999),
+            'description' => $this->faker->paragraph,
+            'condition' => ProductCondition::New,
+            'status' => ProductStatus::Active,
+            'min_order' => 1,
+            'weight_gram' => $this->faker->numberBetween(200, 5000),
         ];
     }
 }

@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Contracts\PaymentGatewayInterface;
+use App\Contracts\ShippingProviderInterface;
+use App\Domain\Payments\Adapters\MockPaymentGateway;
+use App\Domain\Shipping\Adapters\MockShippingProvider;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,8 +17,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(PaymentGatewayInterface::class, MockPaymentGateway::class);
+        $this->app->bind(ShippingProviderInterface::class, MockShippingProvider::class);
+
         if ($this->app->environment('production')) {
-            $this->app->bind('path.public', function() {
+            $this->app->bind('path.public', function () {
                 return realpath(base_path('../public_html'));
             });
         }
@@ -30,10 +37,5 @@ class AppServiceProvider extends ServiceProvider
 
         // Use Bootstrap for pagination
         Paginator::useBootstrap();
-
-        // Enable query caching in production
-        if ($this->app->environment('production')) {
-            \DB::enableQueryLog();
-        }
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\EscrowStatus;
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,52 +12,75 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
+        'uuid',
+        'order_number',
+        'checkout_id',
+        'store_id',
         'user_id',
-        'total_amount',
+        'shipping_address_snapshot',
+        'subtotal',
+        'shipping_cost',
+        'store_discount',
+        'platform_discount_share',
+        'commission_rate_snapshot',
+        'commission_amount',
+        'seller_net_amount',
         'status',
+        'escrow_status',
+        'paid_at',
+        'shipped_at',
+        'delivered_at',
+        'completed_at',
     ];
 
     protected $casts = [
-        'total_amount' => 'decimal:2',
-        'created_at' => 'datetime',
+        'shipping_address_snapshot' => 'array',
+        'commission_rate_snapshot' => 'decimal:2',
+        'status' => OrderStatus::class,
+        'escrow_status' => EscrowStatus::class,
+        'paid_at' => 'datetime',
+        'shipped_at' => 'datetime',
+        'delivered_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
-    // Relationships
+    public function checkout()
+    {
+        return $this->belongsTo(Checkout::class);
+    }
+
+    public function store()
+    {
+        return $this->belongsTo(Store::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    public function orderItems()
+    public function items()
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    // Methods
-    public function calculateSubtotal()
+    public function statusLogs()
     {
-        return $this->orderItems->sum(function ($item) {
-            return $item->quantity * $item->price;
-        });
+        return $this->hasMany(OrderStatusLog::class);
     }
 
-    public function checkoutCart($userId)
+    public function shipment()
     {
-        // Logic for checkout
-        return $this;
+        return $this->hasOne(Shipment::class);
     }
 
-    public function createOrder($userId)
+    public function refunds()
     {
-        return self::create([
-            'user_id' => $userId,
-            'total_amount' => 0,
-            'status' => 'PENDING'
-        ]);
+        return $this->hasMany(Refund::class);
     }
 
-    public function findOrderById($id)
+    public function dispute()
     {
-        return self::find($id);
+        return $this->hasOne(Dispute::class);
     }
 }

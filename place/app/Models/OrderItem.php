@@ -12,15 +12,17 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
-        'quantity',
-        'price',
+        'product_variant_id',
+        'snapshot_json',
+        'unit_price',
+        'qty',
+        'subtotal',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
+        'snapshot_json' => 'array',
     ];
 
-    // Relationships
     public function order()
     {
         return $this->belongsTo(Order::class);
@@ -29,5 +31,15 @@ class OrderItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function variant()
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    public function review()
+    {
+        return $this->hasOne(Review::class);
     }
 }

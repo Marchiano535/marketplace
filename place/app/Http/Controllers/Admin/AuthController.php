@@ -24,15 +24,15 @@ class AuthController extends Controller
 
         // Debug: Check if admin exists
         $admin = Admin::where('email', $request->email)->first();
-        
-        if (!$admin) {
+
+        if (! $admin) {
             return back()->withErrors([
                 'email' => 'No admin account found with this email address.',
             ])->withInput($request->only('email'));
         }
 
         // Debug: Check password
-        if (!Hash::check($request->password, $admin->password)) {
+        if (! Hash::check($request->password, $admin->password)) {
             return back()->withErrors([
                 'email' => 'The password is incorrect.',
             ])->withInput($request->only('email'));
@@ -40,22 +40,22 @@ class AuthController extends Controller
 
         // Login admin menggunakan guard khusus
         Auth::guard('admin')->login($admin);
-        
+
         // Clear any existing user session
         if (Auth::guard('web')->check()) {
             Auth::guard('web')->logout();
         }
-        
+
         $request->session()->regenerate();
-        
+
         return redirect()->route('admin.dashboard')
-            ->with('success', 'Welcome back, ' . $admin->full_name . '!');
+            ->with('success', 'Welcome back, '.$admin->full_name.'!');
     }
 
     public function logout(Request $request)
     {
         Auth::guard('admin')->logout();
-        
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
